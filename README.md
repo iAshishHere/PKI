@@ -1,4 +1,4 @@
-# PKI Use Cases and exmaples
+# PKI Use Cases and examples
 
 ## Use Case 1. 
 ### A quick experiment to generate a private & public key using openssl, encrypt something and then decrypt it using the public key
@@ -155,3 +155,12 @@ In above example, we understood both of them.
 
 
 ## Kubernetes PKI
+
+
+
+## SAML, OAuth2.0 and Open ID Connect or OIDC
+
+## Implement SSO in Azure using Microsoft Entra ID
+
+## Federated credential in Azure (also known as Workload Identity Federation)
+
