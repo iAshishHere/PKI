@@ -1,10 +1,21 @@
-# PKI Use Cases and examples
+# PKI & Cryptography Handbook: Keys, Certificates, TLS, SSH, and Modern Identity
+
+If you've come across terms like SSL/TLS certificates, public/private keys, Certificate Authority (CA), Certificate Signing Request (CSR), RSA, OpenSSL, `.pem`, `.key`, `.crt`, `.pfx` file extensions, X.509, SSH, PKI, Kubernetes certificates, issuers, DigiCert, GoDaddy, SAML, OIDC, AES, OAuth 2.0, encryption, SSO, and so on — <b>this document will walk you through all of it like a story. Trust the process and read it top to bottom; by the end, everything will click.</b>
+
+
+Note: When we talk about asymmetric cryptography, we deals with public or private cryptography keys, we mainly use it for two things: 
+1. decrypt which is generally using public key and decrypt using private key - solves Confidentiality
+2. sign it using private key, and verify the signature using the public key - solves authentication and integrity 
 
 ## Use Case 1. 
 ### A quick experiment to generate a private & public key using openssl, encrypt something and then decrypt it using the public key
 
 
 ####  Generate a private key
+```
+openssl genrsa -out private.key 2048
+```
+OR
 ```
 openssl genpkey -algorithm RSA -out private.key
 ```
@@ -49,7 +60,7 @@ Ashish
 ##  How it is used in real life 
 
 ```
-Whenever you visit a legit website, let's take any banking site, as soon as your browser makes a TLS connection with that website, the website will send a certificate to the client (brwoser in this case), and browser will verify the certificate. Then on wards, anything you send to the banking website, it will be automatically be encrypted by the browser using the public key it recieved as a part of certificate, and the server (banking website) will decrypt it using the private key. Same as our exmaple.
+Whenever you visit a legit website, let's take any banking site, as soon as your browser makes a TLS connection with that website, the website will send a certificate to the client (browser in this case), and browser will verify the certificate. Then on wards, anything you send to the banking website, it will be automatically be encrypted by the browser using the public key it recieved as a part of TLS handshake, and the server (banking website) will decrypt it using its private key. Same as our exmaple.
 
 Certificate includes : 
 > Owner: banking-site
@@ -61,7 +72,7 @@ Certificate includes :
 
 
 
-## Use Case 2. 
+## Use Case 2
 ### How to sign a certificate using private key and verify it using public key
 
 Follow the same process to create private and public keys and secret.txt
@@ -155,6 +166,44 @@ In above example, we understood both of them.
 
 
 ## Kubernetes PKI
+
+### To start with, admin will first create a CA key
+```
+openssl genrsa -out ca.key 2048
+```
+This generates a private key for a CA
+
+### Generate certificate signing request 
+```
+openssl req -new -key ca.key -subj "/CN=KUBERNETES-CA" -out ca.csr
+```
+This generates a CSR which contains the public key, information about who you are and a digital signature created using the private key.
+
+### Since its a CA certificate, it will be self signed by CA itself (using CA's private key). For the rest of the certificates, It will be signed using CA's key pair.
+```
+openssl -x509 -req -in ca.csr -signkey -out ca.crt 
+```
+-signkey generates the signature usign private along with the certificate as an output (.crt), unlike -sign which only creates the signature 
+
+
+### Generate client's certificate
+```
+openssl genrsa -out admin.key 2048
+```
+
+### Generate certificate signing request 
+```
+openssl req -new -key admin.key -subj "/CN=KUBE-ADMIN" -out admin.csr
+```
+
+### CA will sign the certificate usign openssl -x509 command
+```
+openssl -x509 -req -in admin.csr -CA ca.crt -CAkey ca.key -out admin.crt 
+```
+
+This is how CA key pair is used to generate admin.crt
+
+Now admin will verify the certificate is actually signed, by fetching signature inside the admin.crt (signed by CA) using CA's public key, which admin already has (from ca.crt file). CA job is done from here. Certificate is verified by admin. 
 
 
 
